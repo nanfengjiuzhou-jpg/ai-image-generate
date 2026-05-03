@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>AI魔法相机 - 卡通/泥人风格生成器</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 16px;
+        }
+        .container {
+            max-width: 500px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 32px;
+            overflow: hidden;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+        .header {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            padding: 30px 20px;
+            text-align: center;
+            color: white;
+        }
+        .header h1 { font-size: 28px; margin-bottom: 8px; }
+        .subtitle { font-size: 14px; opacity: 0.9; }
+        .free-banner {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            margin: 20px;
+            padding: 12px 16px;
+            border-radius: 16px;
+            color: white;
+            text-align: center;
+            font-weight: 600;
+            font-size: 14px;
+        }
+        .balance-section {
+            background: #f8f9ff;
+            margin: 0 20px 20px 20px;
+            padding: 16px;
+            border-radius: 20px;
+        }
+        .balance-card {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+        .balance-info {
+            background: #667eea;
+            color: white;
+            padding: 8px 16px;
+            border-radius: 30px;
+            font-size: 14px;
+            font-weight: 600;
+        }
+        .key-input-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 12px;
+        }
+        .key-input {
+            flex: 1;
+            padding: 12px;
+            border: 1px solid #c3d4fe;
+            border-radius: 12px;
+            font-size: 14px;
+            outline: none;
+        }
+        .key-input:focus { border-color: #667eea; }
+        .key-btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 0 20px;
+            border-radius: 12px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .key-message {
+            font-size: 12px;
+            margin-top: 8px;
+            color: #666;
+        }
+        .pack-section {
+            margin: 0 20px 20px 20px;
+        }
+        .pack-title {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 12px;
+        }
+        .pack-buttons {
+            display: flex;
+            gap: 12px;
+        }
+        .pack-btn {
+            flex: 1;
+            padding: 14px;
+            background: #fff5e6;
+            border: 1px solid #ffd9a5;
+            border-radius: 16px;
+            text-align: center;
+            cursor: pointer;
+        }
+        .pack-price {
+            font-size: 20px;
+            font-weight: bold;
+            color: #ff9800;
+        }
+        .pack-desc {
+            font-size: 12px;
+            color: #666;
+            margin-top: 4px;
+        }
+        .contact-bar {
+            background: #f0f2ff;
+            margin: 0 20px 20px 20px;
+            padding: 12px;
+            border-radius: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .contact-btn {
+            background: #667eea;
+            color: white;
+            padding: 6px 16px;
+            border-radius: 20px;
+            text-decoration: none;
+            font-size: 13px;
+        }
+        .upload-area {
+            background: #f8f9ff;
+            margin: 20px;
+            padding: 40px 20px;
+            border-radius: 20px;
+            text-align: center;
+            border: 2px dashed #c3d4fe;
+            cursor: pointer;
+        }
+        .upload-area.disabled { opacity: 0.5; cursor: not-allowed; }
+        .upload-icon { font-size: 48px; margin-bottom: 12px; }
+        .upload-text { font-size: 18px; color: #333; margin-bottom: 8px; }
+        .upload-hint { font-size: 12px; color: #999; }
+        .preview-area { padding: 0 20px; margin-bottom: 20px; }
+        .preview-img { width: 100%; border-radius: 16px; }
+        .style-section { padding: 0 20px; margin-bottom: 20px; }
+        .style-buttons { display: flex; gap: 15px; }
+        .style-btn {
+            flex: 1;
+            padding: 14px;
+            background: #f0f2ff;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 500;
+            color: #667eea;
+            cursor: pointer;
+        }
+        .style-btn.active { background: #667eea; color: white; }
+        .loading { text-align: center; padding: 40px 20px; }
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 4px solid #f0f2ff;
+            border-top-color: #667eea;
+            border-radius: 50%;
+            margin: 0 auto 20px;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        .result-area { padding: 0 20px 20px; }
+        .result-img { width: 100%; border-radius: 16px; }
+        .action-buttons { display: flex; gap: 12px; margin-top: 16px; }
+        .regenerate-btn, .download-btn {
+            flex: 1;
+            padding: 14px;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .regenerate-btn { background: #f0f2ff; color: #667eea; }
+        .download-btn { background: #10b981; color: white; }
+        .footer {
+            text-align: center;
+            padding: 20px;
+            background: #f8f9ff;
+            font-size: 12px;
+            color: #999;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <h1>🎨 AI魔法相机</h1>
+        <p class="subtitle">上传照片，一键变成卡通/泥人风格</p>
+    </div>
+
+    <div class="free-banner" id="freeBanner">🎁 新用户首次使用免费！上传照片立即体验</div>
+
+    <div class="balance-section">
+        <div class="balance-card">
+            <div id="statusDisplay" class="balance-info">🎫 剩余 0 次</div>
+        </div>
+        <div class="key-input-group">
+            <input type="text" class="key-input" id="keyInput" placeholder="输入充值密钥，例如：PACK-10-8F3A9C" autocomplete="off">
+            <button class="key-btn" id="activateBtn">充值</button>
+        </div>
+        <div class="key-message" id="keyMessage"></div>
+    </div>
+
+    <div class="pack-section">
+        <div class="pack-title">📦 购买套餐（联系客服获取密钥）</div>
+        <div class="pack-buttons">
+            <div class="pack-btn" data-pack="1">
+                <div class="pack-price">¥1.0</div>
+                <div class="pack-desc">单次 · 1张</div>
+            </div>
+            <div class="pack-btn" data-pack="10">
+                <div class="pack-price">¥5.0</div>
+                <div class="pack-desc">划算套餐 · 10张</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="contact-bar">
+        <span>📱 购买密钥请添加客服微信</span>
+        <a href="#" class="contact-btn" id="contactBtn">联系客服</a>
+    </div>
+
+    <div class="upload-area" id="uploadArea">
+        <div class="upload-icon">📸</div>
+        <p class="upload-text">点击上传图片</p>
+        <p class="upload-hint">支持 JPG、PNG，最大5MB</p>
+        <input type="file" id="fileInput" accept="image/*" hidden>
+    </div>
+
+    <div class="preview-area" id="previewArea" style="display: none;">
+        <h3>你的原图</h3>
+        <img id="originalPreview" class="preview-img">
+    </div>
+
+    <div class="style-section" id="styleSection" style="display: none;">
+        <h3>选择风格</h3>
+        <div class="style-buttons">
+            <button class="style-btn active" data-style="cartoon">🎨 卡通风格</button>
+            <button class="style-btn" data-style="clay">🎭 泥人风格</button>
+        </div>
+    </div>
+
+    <div class="loading" id="loading" style="display: none;">
+        <div class="spinner"></div>
+        <p>AI正在创作中，请稍等...</p>
+        <p class="upload-hint">大约需要10-15秒</p>
+    </div>
+
+    <div class="result-area" id="resultArea" style="display: none;">
+        <h3>✨ 生成效果</h3>
+        <img id="resultImage" class="result-img">
+        <div class="action-buttons">
+            <button class="download-btn" id="downloadBtn">📥 保存图片</button>
+            <button class="regenerate-btn" id="regenerateBtn">🔄 重新生成</button>
+        </div>
+    </div>
+
+    <div class="footer">
+        <p>生成的图片仅供个人娱乐使用</p>
+    </div>
+</div>
+
+<script>
+// ============ 配置区 ============
+const CONTACT_WECHAT = "longhao1390055";  // 🔧 1. 请替换为您的客服微信号
+const CLOUD_FUNCTION_URL = "https://ai-image-01-d4gj91cum3db75d66-1427650366.ap-shanghai.app.tcloudbase.com/ai-image-generate";  // 🔧 2. 请替换为上一步复制的云函数HTTP地址
+
+// ============ 有效密钥列表 ============
+const VALID_KEYS = {
+    // 示例密钥，请替换为你自己生成的
+    "DEMO-KEY-001": { remaining: 3, type: "demo" },
+    // "PACK-10-8F3A9C7D": { remaining: 10, type: "10" },
+    // 继续添加...
+};
+
+// ============ 本地存储 ============
+const STORAGE_KEY = "ai_style_user_v2";
+
+function getUserState() {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (saved) {
+        try { return JSON.parse(saved); } catch(e) {}
+    }
+    return { hasUsedFree: false, remaining: 0, lastKey: null };
+}
+
+function saveUserState(state) {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+}
+
+function hasFreeChance() {
+    return !getUserState().hasUsedFree;
+}
+
+function useFreeChance() {
+    const state = getUserState();
+    if (!state.hasUsedFree) {
+        state.hasUsedFree = true;
+        saveUserState(state);
+        return true;
+    }
+    return false;
+}
+
+function activateKey(key) {
+    const trimmedKey = key.trim().toUpperCase();
+    if (VALID_KEYS[trimmedKey]) {
+        const keyData = VALID_KEYS[trimmedKey];
+        const state = getUserState();
+        state.remaining += keyData.remaining;
+        state.lastKey = trimmedKey;
+        saveUserState(state);
+        updateUI();
+        showMessage(`✅ 充值成功！获得 ${keyData.remaining} 次生成机会`, "success");
+        return true;
+    } else {
+        showMessage("❌ 密钥无效，请检查后重新输入", "error");
+        return false;
+    }
+}
+
+function consumeOne() {
+    if (hasFreeChance()) {
+        useFreeChance();
+        updateUI();
+        return { success: true, type: "free" };
+    }
+    const state = getUserState();
+    if (state.remaining > 0) {
+        state.remaining -= 1;
+        saveUserState(state);
+        updateUI();
+        return { success: true, type: "paid", remaining: state.remaining };
+    }
+    showMessage("❌ 次数不足，请购买充值密钥", "error");
+    return { success: false, type: "none" };
+}
+
+function canGenerate() {
+    return hasFreeChance() || getUserState().remaining > 0;
+}
+
+function updateUI() {
+    const state = getUserState();
+    const statusDisplay = document.getElementById("statusDisplay");
+    const freeBanner = document.getElementById("freeBanner");
+    const uploadArea = document.getElementById("uploadArea");
+    
+    if (hasFreeChance()) {
+        statusDisplay.innerHTML = `🎫 剩余 ${state.remaining} 次付费`;
+        freeBanner.style.display = "block";
+        uploadArea.classList.remove("disabled");
+    } else {
+        freeBanner.style.display = "none";
+        if (state.remaining > 0) {
+            statusDisplay.innerHTML = `🎫 剩余 ${state.remaining} 次`;
+            statusDisplay.style.background = "#10b981";
+            uploadArea.classList.remove("disabled");
+        } else {
+            statusDisplay.innerHTML = `⚠️ 次数已用完，请充值`;
+            statusDisplay.style.background = "#ef4444";
+            uploadArea.classList.add("disabled");
+        }
+    }
+}
+
+function showMessage(msg, type) {
+    const msgDiv = document.getElementById("keyMessage");
+    msgDiv.textContent = msg;
+    msgDiv.style.color = type === "error" ? "#ef4444" : "#10b981";
+    setTimeout(() => { msgDiv.textContent = ""; }, 3000);
+}
+
+// ============ 图片处理 ============
+let currentImageFile = null;
+let currentStyle = "cartoon";
+let currentGeneratedImageUrl = null;
+
+function fileToBase64(file) {
+    return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result.split(",")[1]);
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+    });
+}
+
+async function generateImage() {
+    if (!currentImageFile) {
+        alert("请先上传图片");
+        return;
+    }
+    if (!canGenerate()) {
+        showMessage("次数不足，请购买充值密钥", "error");
+        return;
+    }
+    
+    document.getElementById("resultArea").style.display = "none";
+    document.getElementById("loading").style.display = "block";
+    
+    try {
+        const imageBase64 = await fileToBase64(currentImageFile);
+        
+        const response = await fetch(CLOUD_FUNCTION_URL, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                imageBase64: imageBase64,
+                style: currentStyle
+            })
+        });
+        
+        const data = await response.json();
+        
+        if (!data.success) {
+            throw new Error(data.error || "生成失败");
+        }
+        
+        const imgResponse = await fetch(data.imageUrl);
+        const imgBlob = await imgResponse.blob();
+        currentGeneratedImageUrl = URL.createObjectURL(imgBlob);
+        
+        const consumeResult = consumeOne();
+        if (!consumeResult.success) {
+            document.getElementById("loading").style.display = "none";
+            return;
+        }
+        
+        document.getElementById("resultImage").src = currentGeneratedImageUrl;
+        document.getElementById("loading").style.display = "none";
+        document.getElementById("resultArea").style.display = "block";
+        
+        if (consumeResult.type === "free") {
+            showMessage("🎉 本次免费！继续使用请购买充值密钥", "success");
+        } else {
+            showMessage(`✅ 生成成功！剩余 ${consumeResult.remaining} 次`, "success");
+        }
+    } catch (error) {
+        console.error("生成失败:", error);
+        document.getElementById("loading").style.display = "none";
+        alert("生成失败: " + error.message);
+    }
+}
+
+// ============ 事件绑定 ============
+document.getElementById("uploadArea").addEventListener("click", () => {
+    if (canGenerate()) {
+        document.getElementById("fileInput").click();
+    } else {
+        showMessage("次数不足，请购买充值密钥", "error");
+    }
+});
+
+document.getElementById("fileInput").addEventListener("change", (e) => {
+    const file = e.target.files[0];
+    if (file) {
+        if (file.size > 5 * 1024 * 1024) {
+            alert("图片不能超过5MB");
+            return;
+        }
+        currentImageFile = file;
+        const reader = new FileReader();
+        reader.onload = (event) => {
+            document.getElementById("originalPreview").src = event.target.result;
+            document.getElementById("previewArea").style.display = "block";
+            document.getElementById("styleSection").style.display = "block";
+        };
+        reader.readAsDataURL(file);
+    }
+});
+
+document.querySelectorAll(".style-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+        document.querySelectorAll(".style-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        currentStyle = btn.dataset.style;
+        generateImage();
+    });
+});
+
+document.getElementById("regenerateBtn").addEventListener("click", () => generateImage());
+document.getElementById("downloadBtn").addEventListener("click", () => {
+    if (currentGeneratedImageUrl) {
+        const link = document.createElement("a");
+        link.download = `ai_style_${Date.now()}.png`;
+        link.href = currentGeneratedImageUrl;
+        link.click();
+    }
+});
+
+document.getElementById("activateBtn").addEventListener("click", () => {
+    const key = document.getElementById("keyInput").value;
+    if (key) {
+        activateKey(key);
+        document.getElementById("keyInput").value = "";
+    } else {
+        showMessage("请输入充值密钥", "error");
+    }
+});
+
+document.querySelectorAll(".pack-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+        const pack = btn.dataset.pack;
+        const price = pack === "1" ? "1元" : "5元";
+        const amount = pack === "1" ? "1次" : "10次";
+        alert(`请添加微信客服 ${CONTACT_WECHAT} 购买套餐\n\n${price} / ${amount}\n付款后客服会发送充值密钥给您`);
+    });
+});
+
+document.getElementById("contactBtn").addEventListener("click", (e) => {
+    e.preventDefault();
+    alert(`请添加微信客服：${CONTACT_WECHAT}\n\n套餐价格：\n• 单次 1元/张\n• 套餐 5元/10张`);
+});
+
+// 初始化
+updateUI();
+</script>
+</body>
+</html>
